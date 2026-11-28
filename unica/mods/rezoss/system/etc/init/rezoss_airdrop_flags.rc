@@ -1,11 +1,2 @@
-# rezoss_airdrop_flags.rc - Set Google Play Services Nearby/AirDrop phenotype flags
-# for Apple AirDrop-compatible sharing via Mosey on first boot.
-service rezoss_airdrop_flags /vendor/bin/pbflag set 45704091 1 45723015 1
-    class late_start
-    user root
-    group root
-    oneshot
-    disabled
-
 on property:sys.boot_completed=1
-    start rezoss_airdrop_flags
+    exec_background -- /system/bin/sh /system/etc/unica/rezoss_airdrop_flags.sh

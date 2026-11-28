@@ -474,11 +474,12 @@ if [[ "$REZOSS_ENABLE_MOSEY_APPLE_SHARING" == "true" ]]; then
     LOG "- Adding S24/S26U One UI 9 Mosey system_ext service (bundled payload)"
     # S23U One UI 9 already provides mosey_app/server policy and file contexts.
     # Bundled from s24_payload/mosey - no longer requires m3qxxx firmware extraction.
-    local MOSEY_BASE="$MODPATH/mosey"
+    MOSEY_BASE="$MODPATH/mosey"
     ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "priv-app/MoseyApp" 0 0 755 "u:object_r:system_file:s0"
     ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "bin/mosey_server" 0 1000 755 "u:object_r:mosey_server_exec:s0"
     ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "lib64/libmosey_daemon_ffi.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    for f in "vintf/manifest/manifest_mosey.xml" \
+    for f in "init/mosey.rc" \
+        "vintf/manifest/manifest_mosey.xml" \
         "default-permissions/default-permissions-com.google.android.mosey.xml" \
         "permissions/privapp-permissions-com.google.android.mosey.xml" \
         "permissions/hiddenapi-allowlist-mosey.xml" \
@@ -1533,21 +1534,19 @@ ADD_TO_WORK_DIR "$MODPATH" vendor "bin/sqlite3" 0 0 755 "u:object_r:vendor_file:
 
 # AirDrop Nearby flags RC
 ADD_TO_WORK_DIR "$MODPATH" system "etc/init/rezoss_airdrop_flags.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
+ADD_TO_WORK_DIR "$MODPATH" system "etc/unica/rezoss_airdrop_flags.sh" 0 0 755 "u:object_r:system_file:s0" || return 1
 
 # Experimental Wi-Fi modules must match the final selected kernel.
 source "$MODPATH/wondertap/integrate.sh" || return 1
 # =============================================================================
-# s23-ultra-tweaks: Floating features - Vulkan renderer, Battery Health, NR-Only
+# s23-ultra-tweaks: System props & Floating features (Vulkan, Battery Health, 6GHz AP)
 # =============================================================================
-LOG "- Applying s23-ultra-tweaks floating features (Vulkan, battery health, NR-only)"
+LOG "- Applying s23-ultra-tweaks props and floating features (Vulkan, BSOH, 6GHz AP)"
 # Vulkan: use Skia Vulkan renderer for better GPU performance
-SET_PROP "debug.hwui.renderer" "skiavk"
-SET_PROP "persist.sys.vulkan.gpu_watchdog" "false"
+SET_PROP "system" "debug.hwui.renderer" "skiavk"
+SET_PROP "system" "persist.sys.vulkan.gpu_watchdog" "false"
 # Battery Health BSOH settings
-SET_FLOAT_FEATURE "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS" "TRUE"
-# NR-only: expose 5G-only network mode in carrier settings
-SET_FLOAT_FEATURE "SEC_FLOATING_FEATURE_SETTING_CONFIG_NETWORK_LIST" "_Add5gOnly"
-SET_FLOAT_FEATURE "CustNetworkSelMenu4" "LTEONLY"
+SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS" "TRUE"
 # 6GHz AP hotspot unlock (vendor wlan property)
-SET_PROP "vendor.wifiap.6gbandcountry" "1"
+SET_PROP "vendor" "vendor.wifiap.6gbandcountry" "1"
 
