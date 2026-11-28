@@ -59,3 +59,9 @@ target/t2s/patches/variants/vendor/** binary
 
 # Preserve upstream bytes recorded in the TEE Simulator source manifest.
 unica/mods/tee-simulator/source/gradlew.bat binary
+
+*.elf binary
+unica/mods/rezoss/mosey/system_ext/bin/mosey_server binary
+unica/mods/rezoss/vendor/bin/hw/wpa_supplicant binary
+unica/mods/rezoss/vendor/bin/pbflag binary
+unica/mods/rezoss/vendor/bin/sqlite3 binary

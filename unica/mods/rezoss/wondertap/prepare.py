@@ -78,6 +78,8 @@ def prepare(base, work, stage, backup):
     require(qca in rows, "Stock Wi-Fi dependency row is missing")
     rows[qca] = list(dict.fromkeys([provider] + rows[qca]))
     rows[provider] = []
+    rows["/vendor/lib/modules/mhifix.ko"] = []
+    rows["/vendor/lib/modules/bwfix.ko"] = []
     rows[wonder] = [qca, "/vendor/lib/modules/mac80211.ko",
                     "/vendor/lib/modules/cfg80211.ko"]
     visited = set()

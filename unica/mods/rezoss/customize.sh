@@ -471,16 +471,19 @@ _REZOSS_ENSURE_BOOTANIMATION_SELINUX
 # =============================================================================
 REZOSS_ENABLE_MOSEY_APPLE_SHARING="${REZOSS_ENABLE_MOSEY_APPLE_SHARING:-true}"
 if [[ "$REZOSS_ENABLE_MOSEY_APPLE_SHARING" == "true" ]]; then
-    LOG "- Adding S26U One UI 9 Mosey system_ext service"
+    LOG "- Adding S24/S26U One UI 9 Mosey system_ext service (bundled payload)"
     # S23U One UI 9 already provides mosey_app/server policy and file contexts.
-    ADD_TO_WORK_DIR "m3qxxx" "system_ext" "priv-app/MoseyApp" 0 0 755 "u:object_r:system_file:s0"
-    ADD_TO_WORK_DIR "m3qxxx" "system_ext" "bin/mosey_server" 0 1000 755 "u:object_r:mosey_server_exec:s0"
-    ADD_TO_WORK_DIR "m3qxxx" "system_ext" "lib64/libmosey_daemon_ffi.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    for f in "init/mosey.rc" "vintf/manifest/manifest_mosey.xml" \
+    # Bundled from s24_payload/mosey - no longer requires m3qxxx firmware extraction.
+    local MOSEY_BASE="$MODPATH/mosey"
+    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "priv-app/MoseyApp" 0 0 755 "u:object_r:system_file:s0"
+    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "bin/mosey_server" 0 1000 755 "u:object_r:mosey_server_exec:s0"
+    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "lib64/libmosey_daemon_ffi.so" 0 0 644 "u:object_r:system_lib_file:s0"
+    for f in "vintf/manifest/manifest_mosey.xml" \
         "default-permissions/default-permissions-com.google.android.mosey.xml" \
         "permissions/privapp-permissions-com.google.android.mosey.xml" \
+        "permissions/hiddenapi-allowlist-mosey.xml" \
         "sysconfig/preinstalled-packages-com.google.android.mosey.xml"; do
-        ADD_TO_WORK_DIR "m3qxxx" "system_ext" "etc/$f" 0 0 644 "u:object_r:system_file:s0"
+        ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "etc/$f" 0 0 644 "u:object_r:system_file:s0"
     done
 else
     LOG "- Skipping Mosey Quick Share extension; REZOSS_ENABLE_MOSEY_APPLE_SHARING=false"
@@ -1494,5 +1497,57 @@ elif ! _REZOSS_KERNEL_FROM_CACHE; then
   _REZOSS_RESTORE_ARCHIVED_KERNEL "true" "true"
 fi
 
+# =============================================================================
+# S24 Wi-Fi Firmware Upgrade (AirDrop / Kiwi-V2 / Wi-Fi 7)
+# =============================================================================
+LOG "- Staging S24 Wi-Fi firmware (amss20, phy_ucode20, regdb) for Kiwi-V2"
+for _fw in amss20.bin phy_ucode20.elf regdb.bin; do
+    ADD_TO_WORK_DIR "$MODPATH" vendor "firmware/kiwi/$_fw" 0 0 644 "u:object_r:vendor_file:s0" || return 1
+done
+
+# =============================================================================
+# Wi-Fi 7 MLO: S24 wpa_supplicant + supplicant HAL NDK library
+# =============================================================================
+LOG "- Adding S24 wpa_supplicant (Wi-Fi 7 MLO support)"
+ADD_TO_WORK_DIR "$MODPATH" vendor "bin/hw/wpa_supplicant" 0 0 755 "u:object_r:wpa_supplicant_exec:s0" || return 1
+ADD_TO_WORK_DIR "$MODPATH" vendor "lib64/android.hardware.wifi.supplicant-V2-ndk.so" 0 0 644 "u:object_r:vendor_file:s0" || return 1
+
+# =============================================================================
+# Wi-Fi 7 MLO: WCNSS INI overlay (Multi-Link Operation config)
+# =============================================================================
+LOG "- Applying Wi-Fi 7 MLO ini overlay (mlo_support_link_num=2)"
+ADD_TO_WORK_DIR "$MODPATH" vendor "etc/wifi/kiwi_v2/WCNSS_qcom_mlo_addon.ini" 0 0 644 "u:object_r:vendor_file:s0" || return 1
+if [[ -f "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini" ]]; then
+    for _mlo_line in mlo_support_link_num=2 mlo_5gl_5gh_mlsr=1 oem_eht_mlo_crypto_bitmap=0 epcs_support_enable=1; do
+        grep -qxF "$_mlo_line" "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini" || \
+            echo "$_mlo_line" >> "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini"
+    done
+fi
+
+# =============================================================================
+# AirDrop: pbflag + sqlite3 for Nearby phenotype flag injection
+# =============================================================================
+LOG "- Staging pbflag and sqlite3 for AirDrop Nearby phenotype flags"
+ADD_TO_WORK_DIR "$MODPATH" vendor "bin/pbflag" 0 0 755 "u:object_r:vendor_file:s0" || return 1
+ADD_TO_WORK_DIR "$MODPATH" vendor "bin/sqlite3" 0 0 755 "u:object_r:vendor_file:s0" || return 1
+
+# AirDrop Nearby flags RC
+ADD_TO_WORK_DIR "$MODPATH" system "etc/init/rezoss_airdrop_flags.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
+
 # Experimental Wi-Fi modules must match the final selected kernel.
 source "$MODPATH/wondertap/integrate.sh" || return 1
+# =============================================================================
+# s23-ultra-tweaks: Floating features - Vulkan renderer, Battery Health, NR-Only
+# =============================================================================
+LOG "- Applying s23-ultra-tweaks floating features (Vulkan, battery health, NR-only)"
+# Vulkan: use Skia Vulkan renderer for better GPU performance
+SET_PROP "debug.hwui.renderer" "skiavk"
+SET_PROP "persist.sys.vulkan.gpu_watchdog" "false"
+# Battery Health BSOH settings
+SET_FLOAT_FEATURE "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS" "TRUE"
+# NR-only: expose 5G-only network mode in carrier settings
+SET_FLOAT_FEATURE "SEC_FLOATING_FEATURE_SETTING_CONFIG_NETWORK_LIST" "_Add5gOnly"
+SET_FLOAT_FEATURE "CustNetworkSelMenu4" "LTEONLY"
+# 6GHz AP hotspot unlock (vendor wlan property)
+SET_PROP "vendor.wifiap.6gbandcountry" "1"
+

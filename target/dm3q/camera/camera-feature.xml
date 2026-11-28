@@ -141,6 +141,7 @@
     <local name="SUPPORT_BACK_SECOND_TELE_CAMERA" value="true"/>
     <local name="BACK_SECOND_TELE_CAMERA_ZOOM_LEVEL" value="5.0"/>
     <local name="SUPPORT_FLASH_IN_WIDE_LENS" value="true" />
+    <local name="SUPPORT_CAMERA_ASSISTANT_WIDE_FLASH_MENU" value="true" />
 
     <!-- Front dynamic FOV features -->
     <local name="FRONT_DYNAMIC_FOV_CAMERA_ID" value="3"/>
@@ -291,6 +292,7 @@
 
     <!-- slow motion features -->
     <local name="SUPPORT_SLOW_MOTION_MULTI_LENS" value="true"/>
+    <local name="SUPPORT_PRO_WHITE_BALANCE_TINT" value="true"/>
     <!-- post processing features -->
     <local name="SUPPORT_POST_PICTURE_PROCESSING" value="true"/>
     <local name="SUPPORT_POST_PROCESSING_MOTION_PHOTO" value="true"/>
@@ -358,6 +360,11 @@
     <local name="SUPPORT_CAMERA_ASSISTANT_TOUCH_AF_AE_IN_PRO_VIDEO_MODE" value="true"/>
     <local name="SUPPORT_CAMERA_ASSISTANT_VIDEO_SOFTENING" value="true"/>
     <local name="SUPPORT_CAMERA_ASSISTANT_FOCUS_PEAKING" value="true"/>
+    <local name="CAMERA_SUPPORT_AFSPEED" value="true"/>
+    <local name="CAMERA_SUPPORT_AFSENSITIVITY" value="true"/>
+    <local name="CAMERA_SUPPORT_AUTO_EXPOSURE_LIMIT" value="true"/>
+    <local name="SUPPORT_SLOW_MOTION_AF_DURING_RECORDING" value="true"/>
+    <local name="CAMERA_SUPPORT_AF_DURING_SLOWMOTION_RECORDING" value="true"/>
     <local name="SUPPORT_CAMERA_ASSISTANT_TILTA_WIRELESS_LENS_CONTROLLER" value="true"/>
     <local name="SUPPORT_CAMERA_ASSISTANT_PRO_MODE_PRESETS" value="true"/>
     <local name="SUPPORT_CAMERA_ASSISTANT_CUSTOMIZE_INDICATORS" value="true"/>

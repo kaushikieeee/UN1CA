@@ -18,7 +18,7 @@ _REZOSS_INTEGRATE_WONDERTAP()
     python3 "$BASE/prepare.py" --base "$BASE" --work "$WORK_DIR" \
         --stage "$STAGE" --backup "$SRC_DIR/out/archived/wondertap-rom-stock" || return 1
     local FILE
-    for FILE in qca_cld3_kiwi_v2.ko s23u_wonder_provider.ko wonder.ko \
+    for FILE in mhifix.ko bwfix.ko qca_cld3_kiwi_v2.ko s23u_wonder_provider.ko wonder.ko \
         modules.dep modules.load modules.alias modules.softdep; do
         ADD_TO_WORK_DIR "$STAGE" vendor_dlkm "lib/modules/$FILE" \
             0 0 644 "u:object_r:vendor_file:s0" || return 1
