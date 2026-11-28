@@ -1,6 +1,6 @@
 {
   "kernel_image_sha256": "8fb32c0b063da9722363d2848c82a7310a32820ec98be2e8e58003b46e850fd4",
-  "kernel_release": "5.15.220-g2b8b46da",
+  "kernel_release": "5.15.223-g4e2f2450",
   "kernel_reference_only": true,
   "kernel_abi": {
     "release_family": "5.15",
@@ -16,9 +16,9 @@
     }
   },
   "modules": {
-    "wonder.ko": "d4008aa31b2fbf2efe12fec4826db35c3698cef535c8f9700888660d073ad26f",
-    "s23u_wonder_provider.ko": "18e45044ecfd01a1f0c613d34ad2f9a6dd25574b4d9a0960d03e9a77f82bed6d",
-    "qca_cld3_kiwi_v2.ko": "0ae55dfe8f810b18e948fbe746febb5042305ef64f1c8a66d9f1d8f0ed292765",
+    "wonder.ko": "2bc39ba9d436adab61b1cbc1c548f93255862dd21af6cd76afada583e7a92f23",
+    "s23u_wonder_provider.ko": "b4e95074bb27f2917c7bbd288ed2e7572f113bca99b3c416dbef9eff7fcd6c9d",
+    "qca_cld3_kiwi_v2.ko": "5317558932ba11d91d53ba81d8d6ebd4be7b5e51ab653ed34a6e94fd83780752",
     "mhifix.ko": "2468c1a439c42d1bc804da3be7bbfdb1fe4e3e4bff911729ed7b11f4ba1c48d4",
     "bwfix.ko": "d26624284a46652272e9255b18f26563a51eb60d21655ffe00952d7e8ce3c089"
   },
