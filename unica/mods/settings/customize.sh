@@ -15,17 +15,7 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
 
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 
-# Match the module's exact Adaptive Color Tone behavior at the source: enable the existing
-# SecEADPreferenceController in the decoded Settings APK. The runtime then binds the same
-# S24 color-tone service and permission payload; it must not patch APK offsets after ROM edits.
-if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
-    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-        "smali_classes3/com/samsung/android/settings/display/controller/SecEADPreferenceController.smali" "replace" \
-        "getAvailabilityStatus()I" \
-        "const/4 p0, 0x3" \
-        "const/4 p0, 0x0" \
-        > /dev/null || ABORT "Failed to enable the module Adaptive Color Tone controller"
-fi
+# Adaptive Color Tone is intentionally disabled: the dm3q Settings method differs by firmware.
 
 # Relax SDHMS uses the inspected dm3q persistent process, with no root shell,
 # kernel changes or cross-app data writes. Reject an unreviewed SDHMS ABI.
