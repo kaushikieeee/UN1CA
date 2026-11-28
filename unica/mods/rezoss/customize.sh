@@ -221,8 +221,6 @@ SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_GALLERY_CONFIG_LIVEFOCUS_EFFEC
 #SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_GALLERY_CONFIG_AI_EXPANSION" "AI_Timelapse,singletake.hidt.support.on,singletake.capture.support.off,singletake.video_res.config.fhd,singletake.video.previous_record"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_GRAPHICS_SUPPORT_REDUCE_FLASH_LIGHT" "TRUE"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_GRAPHICS_SUPPORT_TOUCH_FAST_RESPONSE" "TRUE"
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_AOD_BRIGHTNESS_ANIMATION" "1"
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_AOD_FULLSCREEN" "1"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MMFW_SUPPORT_HDR2SDR_MAX_8K" "TRUE"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MMFW_SUPPORT_HIERARCHICAL_B_ENCODING" "TRUE"
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_MMFW_SUPPORT_LONGEXPOSURE_EFFECT_10BIT" "TRUE"
@@ -466,33 +464,25 @@ _REZOSS_ENSURE_BOOTANIMATION_SELINUX()
 
 _REZOSS_ENSURE_BOOTANIMATION_SELINUX
 
-# =============================================================================
-# S26U One UI 9 Quick Share Apple Devices Extension
-# =============================================================================
-REZOSS_ENABLE_MOSEY_APPLE_SHARING="${REZOSS_ENABLE_MOSEY_APPLE_SHARING:-true}"
-if [[ "$REZOSS_ENABLE_MOSEY_APPLE_SHARING" == "true" ]]; then
-    LOG "- Adding S24/S26U One UI 9 Mosey system_ext service (bundled payload)"
-    # S23U One UI 9 already provides mosey_app/server policy and file contexts.
-    # Bundled from s24_payload/mosey - no longer requires m3qxxx firmware extraction.
-    MOSEY_BASE="$MODPATH/mosey"
-    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "priv-app/MoseyApp" 0 0 755 "u:object_r:system_file:s0"
-    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "bin/mosey_server" 0 1000 755 "u:object_r:mosey_server_exec:s0"
-    ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "lib64/libmosey_daemon_ffi.so" 0 0 644 "u:object_r:system_lib_file:s0"
-    for f in "init/mosey.rc" \
-        "vintf/manifest/manifest_mosey.xml" \
-        "default-permissions/default-permissions-com.google.android.mosey.xml" \
-        "permissions/privapp-permissions-com.google.android.mosey.xml" \
-        "permissions/hiddenapi-allowlist-mosey.xml" \
-        "sysconfig/preinstalled-packages-com.google.android.mosey.xml"; do
-        ADD_TO_WORK_DIR "$MOSEY_BASE" "system_ext" "etc/$f" 0 0 644 "u:object_r:system_file:s0"
-    done
-else
-    LOG "- Skipping Mosey Quick Share extension; REZOSS_ENABLE_MOSEY_APPLE_SHARING=false"
-    DELETE_FROM_WORK_DIR "system" "system/etc/default-permissions/default-permissions-com.google.android.mosey.xml"
-    DELETE_FROM_WORK_DIR "system" "system/etc/init/rezoss_mosey_permissions.rc"
-    DELETE_FROM_WORK_DIR "system" "system/etc/unica/rezoss_mosey_permissions.sh"
-    DELETE_FROM_WORK_DIR "system_ext" "priv-app/MoseyApp"
-fi
+# The user's S23 Ultra Tweaks runtime installs Mosey through its reversible overlay.
+# Never bake Mosey or its service manifest into system_ext.
+DELETE_FROM_WORK_DIR "system" "system/etc/init/rezoss_mosey_permissions.rc" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/unica/rezoss_mosey_permissions.sh" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/init/rezoss_airdrop_flags.rc" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/unica/rezoss_airdrop_flags.sh" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/default-permissions/default-permissions-com.google.android.mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/privapp-permissions-com.google.android.mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/permissions/hiddenapi-allowlist-mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system" "system/etc/sysconfig/preinstalled-packages-com.google.android.mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "priv-app/MoseyApp" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "bin/mosey_server" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "lib64/libmosey_daemon_ffi.so" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/init/mosey.rc" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/vintf/manifest/manifest_mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/default-permissions/default-permissions-com.google.android.mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/permissions/privapp-permissions-com.google.android.mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/permissions/hiddenapi-allowlist-mosey.xml" || return 1
+DELETE_FROM_WORK_DIR "system_ext" "etc/sysconfig/preinstalled-packages-com.google.android.mosey.xml" || return 1
 
 # =============================================================================
 # S26U Prebuilts - Gallery LOG / Camera LOG-LUT / Privacy Display
@@ -804,8 +794,6 @@ done
 # Vendor Floating Feature Mirror / SELinux Fixups
 # =============================================================================
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_PRIVACY_DISPLAY" "1"
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_GALLERY_SUPPORT_LOG_CORRECT_COLOR" "TRUE"
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_CONFIG_LOG_VIDEO" "V1.0"
 _REZOSS_SET_VENDOR_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_LCD_CONFIG_PRIVACY_DISPLAY" "1"
 _REZOSS_SET_VENDOR_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_CONFIG_VENDOR_LIB_INFO" "single_bokeh.samsung.v2,smart_scan.samsung.v2,beauty.samsung.v4"
 _REZOSS_SET_VENDOR_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_CAMERA_SUPPORT_FUSION_HIGH_RESOLUTION" "FALSE"
@@ -822,7 +810,7 @@ unset -f _REZOSS_ENSURE_LOG_VIDEO_FILTER_SELINUX _REZOSS_ENSURE_BOOTANIMATION_SE
 # =============================================================================
 # Build Display Branding
 # =============================================================================
-NOW_BUILD="UN1CA-ROM built by Kaushik S on $(GET_PROP "system" "ro.build.PDA")"
+NOW_BUILD="Personal build by Kaushik S · UN1CA · $(GET_PROP "system" "ro.build.PDA")"
 SET_PROP "system" "ro.build.display.id" "${NOW_BUILD}"
 SET_PROP "product" "ro.build.display.id" "${NOW_BUILD}"
 
@@ -1018,7 +1006,7 @@ for REZOSS_SCS_POLICY_XML in \
     ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/$REZOSS_SCS_POLICY_XML" 0 0 644 "u:object_r:system_file:s0"
 done
 unset REZOSS_SCS_POLICY_XML
-LOG "- Build opt-in UN1CA local notification-summary provider"
+LOG "- Build UN1CA API-capable notification-summary provider"
 LOCAL_SUMMARY_SERVICE_DIR="$MODPATH/local-summary-service"
 LOCAL_SUMMARY_SERVICE_APK="$LOCAL_SUMMARY_SERVICE_DIR/system/priv-app/RezossAI/RezossAI.apk"
 EVAL "bash \"$LOCAL_SUMMARY_SERVICE_DIR/build.sh\" \"$LOCAL_SUMMARY_SERVICE_APK\""
@@ -1028,29 +1016,28 @@ SET_METADATA "system" "system/priv-app/RezossAI/RezossAI.apk" 0 0 644 "u:object_
 ADD_TO_WORK_DIR "$LOCAL_SUMMARY_SERVICE_DIR" "system" "system/etc/default-permissions/default-permissions-unica-local-summary.xml" 0 0 644 "u:object_r:system_file:s0"
 # Ship the lightweight API/settings app; users install model assets as an update.
 # Build in a temporary directory so a previous combined APK cannot be reused.
-LOG "- Build small Qwen settings stub (offline model APK installed separately)"
+LOG "- Build Qwen settings and API service stub (local model add-on remains optional)"
 QWEN_STUB_BUILD=$(mktemp -d "$TMP_DIR/qwen-stub.XXXXXX") || return 1
 EVAL "bash \"$MODPATH/qwen-llm/system-stub/build.sh\" \"$QWEN_STUB_BUILD/system/priv-app/QWEN_LLM_rezoss_stub/QWEN_LLM_rezoss_stub.apk\"" || return 1
 ADD_TO_WORK_DIR "$QWEN_STUB_BUILD" "system" "system/priv-app/QWEN_LLM_rezoss_stub/QWEN_LLM_rezoss_stub.apk" 0 0 644 "u:object_r:system_file:s0" || return 1
 SET_METADATA "system" "system/priv-app/QWEN_LLM_rezoss_stub" 0 0 755 "u:object_r:system_file:s0"
 SET_METADATA "system" "system/priv-app/QWEN_LLM_rezoss_stub/QWEN_LLM_rezoss_stub.apk" 0 0 644 "u:object_r:system_file:s0"
 unset QWEN_STUB_BUILD
-# The separately installed app holds local model assets and private API settings.
+# The separately installed app may add local model assets; API settings remain available in the stub.
 # Remove legacy payloads from incremental builds; keep only the bridge.
 DELETE_FROM_WORK_DIR "system" "system/bin/unica-summary-llama"
 DELETE_FROM_WORK_DIR "system" "system/bin/unica-summary-llama-server"
 DELETE_FROM_WORK_DIR "system" "system/etc/unica/local-summary/qwen2.5-0.5b-instruct-q4_k_m.gguf"
 ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/sysconfig/rezoss-ai-associations.xml" 0 0 644 "u:object_r:system_file:s0"
-LOG "- Native dm3q local backend: $UNICA_LOCAL_LLM_BACKEND; separate model and optional APIs in UN1CA Extra Settings > AI backend settings"
+LOG "- Native dm3q Qwen backend; API providers are selectable in UN1CA Extra Settings > AI backend settings"
 LOCAL_SUMMARY_ALLOWLIST="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
-if ! grep -q -F 'package="io.mesalabs.unica.localsummary"' "$LOCAL_SUMMARY_ALLOWLIST"; then
-    EVAL "LC_ALL=C patch --batch --fuzz=0 -p1 -d \"$WORK_DIR/system/system/etc/sysconfig\" < \"$LOCAL_SUMMARY_SERVICE_DIR/allowed-system-preload-apps.xml/0001-Allow-UN1CA-local-summary-provider.patch\"" \
-        || ABORT "Failed to allow the UN1CA local summary provider"
-fi
-if ! grep -q -F 'package="io.mesalabs.rezoss.qwen"' "$LOCAL_SUMMARY_ALLOWLIST"; then
-    EVAL "LC_ALL=C patch --batch --fuzz=0 -p1 -d \"$WORK_DIR/system/system/etc/sysconfig\" < \"$LOCAL_SUMMARY_SERVICE_DIR/allowed-system-preload-apps.xml/0002-Allow-Rezoss-Qwen-engine.patch\"" \
-        || ABORT "Failed to allow the Rezoss Qwen engine"
-fi
+# Insert package entries by XML root rather than a line/whitespace-sensitive unified patch.
+# Vendor allowlists differ in length and indentation across firmware revisions.
+python3 "$LOCAL_SUMMARY_SERVICE_DIR/ensure-allowed-system-preload.py" \
+    "$LOCAL_SUMMARY_ALLOWLIST" \
+    "io.mesalabs.unica.localsummary" \
+    "io.mesalabs.rezoss.qwen" \
+    || ABORT "Failed to allow the UN1CA notification-summary and Qwen providers"
 EVAL "rm -f \"$LOCAL_SUMMARY_ALLOWLIST.orig\" \"$LOCAL_SUMMARY_ALLOWLIST.rej\"" \
     || ABORT "Failed to remove stale local summary allowlist patch artifacts"
 unset LOCAL_SUMMARY_ALLOWLIST
@@ -1453,7 +1440,6 @@ PY_CACHE
   [ "$?" -eq 0 ] || return 1
   cp -p "$CACHE_DIR/magiskboot" "$TMP_DIR/magiskboot" || return 1
   chmod +x "$TMP_DIR/magiskboot" || return 1
-  unzip -p "$KERNEL_ZIP" Image.gz > "$TMP_DIR/replacement-kernel" || return 1
   KSU_KSUD="$TMP_DIR/ksud"
   KSU_MODULE="$TMP_DIR/android13-5.15_kernelsu.ko"
   unzip -p "$CACHE_DIR/ksud-x86_64-unknown-linux-musl.zip" x86_64-unknown-linux-musl/release/ksud > "$KSU_KSUD" || return 1
@@ -1461,16 +1447,24 @@ PY_CACHE
   chmod +x "$KSU_KSUD" || return 1
   "$KSU_KSUD" --help >/dev/null || return 1
 
-  LOG "- Replacing boot kernel with cached $(basename "$KERNEL_ZIP")"
   cp -p "$WORK_DIR/kernel/boot.img" "$TMP_DIR/boot.img" || return 1
   cd "$TMP_DIR" || return 1
   ./magiskboot unpack boot.img || return 1
-  cp replacement-kernel kernel || return 1
-  ./magiskboot repack boot.img || return 1
-  [ -s new-boot.img ] || return 1
-  cp new-boot.img "$WORK_DIR/kernel/boot.img" || return 1
+  LOG "- Keeping the stock GZIF kernel required by S23 Ultra Tweaks v1.6.0"
+  python3 - kernel <<'PY_KERNEL_ABI' || { LOGE "Stock kernel is not the exact S23 Ultra Tweaks GZIF ABI"; return 1; }
+import gzip
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+data = p.read_bytes()
+if data[:2] == b"\x1f\x8b":
+    data = gzip.decompress(data)
+expected = b"5.15.197-android13-8-34343818-abS918BXXUAGZIF"
+if expected not in data:
+    raise SystemExit(f"Expected kernel release {expected.decode()} in the base firmware image")
+PY_KERNEL_ABI
 
-  # Separate KSU outputs from magiskboot's new-boot.img to prevent stale selection.
+  # Patch init_boot separately; keep the verified stock GZIF boot kernel intact.
   mkdir "$TMP_DIR/ksu" || return 1
   cp "$WORK_DIR/kernel/init_boot.img" "$TMP_DIR/ksu/init_boot.img" || return 1
   cd "$TMP_DIR/ksu" || return 1
@@ -1489,64 +1483,41 @@ PY_CACHE
 )
 
 # =============================================================================
-# Kernel - local Edgar kernel and KernelSU-Next CI cache, with online updates
+# Kernel - stock GZIF kernel (S23 Ultra Tweaks ABI) + KernelSU-Next init_boot patch
 # =============================================================================
 if ! _REZOSS_ARCHIVE_KERNEL; then
   ABORT "Failed to archive original boot.img and init_boot.img"
 elif ! _REZOSS_KERNEL_FROM_CACHE; then
-  LOGW "Cached kernel/KSU patch failed; restoring archived boot.img and init_boot.img"
-  _REZOSS_RESTORE_ARCHIVED_KERNEL "true" "true"
+  ABORT "KernelSU patching or the S23 Ultra Tweaks GZIF kernel ABI check failed"
 fi
 
-# =============================================================================
-# S24 Wi-Fi Firmware Upgrade (AirDrop / Kiwi-V2 / Wi-Fi 7)
-# =============================================================================
-LOG "- Staging S24 Wi-Fi firmware (amss20, phy_ucode20, regdb) for Kiwi-V2"
-for _fw in amss20.bin phy_ucode20.elf regdb.bin; do
-    ADD_TO_WORK_DIR "$MODPATH" vendor "firmware/kiwi/$_fw" 0 0 644 "u:object_r:vendor_file:s0" || return 1
-done
+# S23 Ultra Tweaks v1.6.0 runtime; source and its logic are bundled verbatim, not installed as a KSU module.
+LOG "- Embedding S23 Ultra Tweaks v1.6.0 runtime"
+ADD_TO_WORK_DIR "$MODPATH" "system" "etc/s23-ultra-tweaks" 0 0 755 "u:object_r:system_file:s0" || return 1
+# Ship the Unica Settings control for the embedded module runtime. This builds only the small settings APK as part of a later ROM build.
+S23TWEAKS_UI_BUILD=$(mktemp -d "$TMP_DIR/s23tweaks-ui.XXXXXX") || return 1
+EVAL "bash \"$MODPATH/s23tweaks-ui/build.sh\" \"$S23TWEAKS_UI_BUILD/system/priv-app/S23TweaksSettings/S23TweaksSettings.apk\"" || return 1
+ADD_TO_WORK_DIR "$S23TWEAKS_UI_BUILD" "system" "system/priv-app/S23TweaksSettings/S23TweaksSettings.apk" 0 0 644 "u:object_r:system_file:s0" || return 1
+SET_METADATA "system" "system/priv-app/S23TweaksSettings" 0 0 755 "u:object_r:system_file:s0"
+SET_METADATA "system" "system/priv-app/S23TweaksSettings/S23TweaksSettings.apk" 0 0 644 "u:object_r:system_file:s0"
+unset S23TWEAKS_UI_BUILD
+ADD_TO_WORK_DIR "$MODPATH" "system" "etc/init/rezoss_s23tweaks.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
 
-# =============================================================================
-# Wi-Fi 7 MLO: S24 wpa_supplicant + supplicant HAL NDK library
-# =============================================================================
-LOG "- Adding S24 wpa_supplicant (Wi-Fi 7 MLO support)"
-ADD_TO_WORK_DIR "$MODPATH" vendor "bin/hw/wpa_supplicant" 0 0 755 "u:object_r:wpa_supplicant_exec:s0" || return 1
-ADD_TO_WORK_DIR "$MODPATH" vendor "lib64/android.hardware.wifi.supplicant-V2-ndk.so" 0 0 644 "u:object_r:vendor_file:s0" || return 1
-
-# =============================================================================
-# Wi-Fi 7 MLO: WCNSS INI overlay (Multi-Link Operation config)
-# =============================================================================
-LOG "- Applying Wi-Fi 7 MLO ini overlay (mlo_support_link_num=2)"
-ADD_TO_WORK_DIR "$MODPATH" vendor "etc/wifi/kiwi_v2/WCNSS_qcom_mlo_addon.ini" 0 0 644 "u:object_r:vendor_file:s0" || return 1
-if [[ -f "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini" ]]; then
-    for _mlo_line in mlo_support_link_num=2 mlo_5gl_5gh_mlsr=1 oem_eht_mlo_crypto_bitmap=0 epcs_support_enable=1; do
-        grep -qxF "$_mlo_line" "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini" || \
-            echo "$_mlo_line" >> "$WORK_DIR/vendor/etc/wifi/kiwi_v2/WCNSS_qcom_cfg.ini"
-    done
+# Final guard: no PrivateLM APK or system-preload entry in this personal build.
+DELETE_FROM_WORK_DIR "system" "system/app/PrivateLM" || return 1
+_PRIVATE_LM_ALLOWLIST="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
+if [[ -f "$_PRIVATE_LM_ALLOWLIST" ]]; then
+    python3 - "$_PRIVATE_LM_ALLOWLIST" <<'PY_PRIVATELM' || return 1
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+path = Path(sys.argv[1])
+tree = ET.parse(path)
+root = tree.getroot()
+for node in list(root):
+    if node.attrib.get("package") == "com.orailnoor.privatelm":
+        root.remove(node)
+tree.write(path, encoding="utf-8", xml_declaration=True)
+PY_PRIVATELM
 fi
-
-# =============================================================================
-# AirDrop: pbflag + sqlite3 for Nearby phenotype flag injection
-# =============================================================================
-LOG "- Staging pbflag and sqlite3 for AirDrop Nearby phenotype flags"
-ADD_TO_WORK_DIR "$MODPATH" vendor "bin/pbflag" 0 0 755 "u:object_r:vendor_file:s0" || return 1
-ADD_TO_WORK_DIR "$MODPATH" vendor "bin/sqlite3" 0 0 755 "u:object_r:vendor_file:s0" || return 1
-
-# AirDrop Nearby flags RC
-ADD_TO_WORK_DIR "$MODPATH" system "etc/init/rezoss_airdrop_flags.rc" 0 0 644 "u:object_r:system_file:s0" || return 1
-ADD_TO_WORK_DIR "$MODPATH" system "etc/unica/rezoss_airdrop_flags.sh" 0 0 755 "u:object_r:system_file:s0" || return 1
-
-# Experimental Wi-Fi modules must match the final selected kernel.
-source "$MODPATH/wondertap/integrate.sh" || return 1
-# =============================================================================
-# s23-ultra-tweaks: System props & Floating features (Vulkan, Battery Health, 6GHz AP)
-# =============================================================================
-LOG "- Applying s23-ultra-tweaks props and floating features (Vulkan, BSOH, 6GHz AP)"
-# Vulkan: use Skia Vulkan renderer for better GPU performance
-SET_PROP "system" "debug.hwui.renderer" "skiavk"
-SET_PROP "system" "persist.sys.vulkan.gpu_watchdog" "false"
-# Battery Health BSOH settings
-SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS" "TRUE"
-# 6GHz AP hotspot unlock (vendor wlan property)
-SET_PROP "vendor" "vendor.wifiap.6gbandcountry" "1"
-
+unset _PRIVATE_LM_ALLOWLIST

@@ -20,7 +20,7 @@ javac -source 8 -target 8 -Xlint:-options -classpath "$SDK/platforms/android-37.
 jar cf "$WORK/classes.jar" -C "$WORK/classes" .
 "$TOOLS/d8" --min-api 30 --lib "$SDK/platforms/android-37.0/android.jar" --output "$WORK/dex" "$WORK/classes.jar"
 MANIFEST="$WORK/AndroidManifest.xml"
-python3 - "$ROOT/AndroidManifest.xml" "$MANIFEST" "$MODE" "${UNICA_LOCAL_LLM_BACKEND:-gemma-gpu}" "${TARGET_CODENAME:-dm3q}" "${UNICA_ENABLE_NATIVE_NOW_NUDGE:-true}" <<'MANIFEST_PY'
+python3 - "$ROOT/AndroidManifest.xml" "$MANIFEST" "$MODE" "${UNICA_LOCAL_LLM_BACKEND:-qwen}" "${TARGET_CODENAME:-dm3q}" "${UNICA_ENABLE_NATIVE_NOW_NUDGE:-true}" <<'MANIFEST_PY'
 from pathlib import Path
 import sys, xml.etree.ElementTree as ET
 source, output, mode, backend, target, native = sys.argv[1:]
@@ -30,9 +30,6 @@ if mode == '--stub':
     root = tree.getroot()
     root.set('{http://schemas.android.com/apk/res/android}versionCode', '1')
     root.set('{http://schemas.android.com/apk/res/android}versionName', '3.2-stub')
-    if backend == 'gemma-gpu' and target == 'dm3q' and native == 'true':
-        root.set('{http://schemas.android.com/apk/res/android}versionCode', '11')
-        root.set('{http://schemas.android.com/apk/res/android}versionName', '3.4-memory-api')
     app = root.find('application')
     for provider in list(app.findall('provider')):
         if provider.get('{http://schemas.android.com/apk/res/android}name') == '.ModelProvider':

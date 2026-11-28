@@ -1,8 +1,3 @@
-# Show battery regulatory info in Settings
-# Requires SEM_BATTERY_PROPERTY_IC_AUTHENTICATION_RESULT support
-if [ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS")" ]; then
-    SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BATTERY_SUPPORT_BSOH_SETTINGS" --delete
-fi
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_SETTINGS_ENABLE_EU_BATTERY_REGULATORY" "TRUE"
 
 SMALI_PATCH "system" "system/framework/framework.jar" \
@@ -19,6 +14,18 @@ SMALI_PATCH "system" "system/framework/framework.jar" \
     > /dev/null
 
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
+
+# Match the module's exact Adaptive Color Tone behavior at the source: enable the existing
+# SecEADPreferenceController in the decoded Settings APK. The runtime then binds the same
+# S24 color-tone service and permission payload; it must not patch APK offsets after ROM edits.
+if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
+    SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+        "smali_classes3/com/samsung/android/settings/display/controller/SecEADPreferenceController.smali" "replace" \
+        "getAvailabilityStatus()I" \
+        "const/4 p0, 0x3" \
+        "const/4 p0, 0x0" \
+        > /dev/null || ABORT "Failed to enable the module Adaptive Color Tone controller"
+fi
 
 # Relax SDHMS uses the inspected dm3q persistent process, with no root shell,
 # kernel changes or cross-app data writes. Reject an unreviewed SDHMS ABI.
@@ -253,10 +260,6 @@ if ! grep -q '"top_level_unica"' "$TOP_LEVEL_KEYS_COLLECTOR"; then
         > /dev/null
 fi
 
-# Show Vulkan renderer toggle if required
-if [[ "$(GET_PROP "ro.hwui.use_vulkan")" != "true" ]]; then
-    SET_PROP "system" "persist.sys.unica.vulkan" "false"
-fi
 
 unset -f ADD_UNICA_SETTINGS_SEARCH_INDEX_DATA_PROVIDER
 unset PATCH_INST CONTENT SEARCH_INDEX_RESOURCES SEARCH_INDEX_RESOURCES_SMALI TOP_LEVEL_KEYS_COLLECTOR TOP_LEVEL_KEYS_COLLECTOR_SMALI

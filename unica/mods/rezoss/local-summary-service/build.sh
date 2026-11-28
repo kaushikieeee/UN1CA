@@ -15,9 +15,11 @@ OUTPUT=$(realpath -m "$1")
 WORK=$(mktemp -d /tmp/unica-local-summary-apk.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 
-FRAMEWORK_RES="$FW_DIR/SM-S918B_EUX/system/system/framework/framework-res.apk"
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+BUILD_TOOLS="$SDK/build-tools/37.0.0"
+FRAMEWORK_RES="$SDK/platforms/android-37.0/android.jar"
 
-for file in "$FRAMEWORK_RES"; do
+for file in "$FRAMEWORK_RES" "$BUILD_TOOLS/aapt2" "$BUILD_TOOLS/zipalign" "$BUILD_TOOLS/apksigner"; do
     [[ -f "$file" ]] || { echo "Missing required local-summary artifact: $file" >&2; exit 1; }
 done
 
@@ -29,7 +31,7 @@ done
 bash "$MODPATH/compile-java.sh" "$MODPATH/java" "$WORK/java-smali"
 cp -a "$WORK/java-smali/." "$WORK/smali/"
 smali assemble --api 35 --output "$WORK/classes.dex" "$WORK/smali"
-aapt2 link --manifest "$MODPATH/AndroidManifest.xml" -I "$FRAMEWORK_RES" -o "$WORK/unsigned.apk"
+"$BUILD_TOOLS/aapt2" link --manifest "$MODPATH/AndroidManifest.xml" -I "$FRAMEWORK_RES" -o "$WORK/unsigned.apk"
 zip -q -j "$WORK/unsigned.apk" "$WORK/classes.dex"
 
 CERT_PREFIX=aosp
@@ -45,11 +47,11 @@ for file in "$CERT_X509" "$CERT_PK8" "$SIGNAPK"; do
 done
 
 "$SIGNAPK" "$CERT_X509" "$CERT_PK8" "$WORK/unsigned.apk" "$WORK/signed.apk"
-zipalign -c -p 4 "$WORK/signed.apk"
-apksigner verify --verbose "$WORK/signed.apk" >/dev/null
+"$BUILD_TOOLS/zipalign" -c -p 4 "$WORK/signed.apk"
+"$BUILD_TOOLS/apksigner" verify --verbose "$WORK/signed.apk" >/dev/null
 
 EXPECTED_CERT_SHA256="$({ keytool -printcert -file "$CERT_X509" 2>/dev/null || true; } | sed -n 's/.*SHA256: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | head -n1)"
-SIGNED_CERT_SHA256="$(apksigner verify --print-certs "$WORK/signed.apk" | sed -n 's/Signer #1 certificate SHA-256 digest: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | head -n1)"
+SIGNED_CERT_SHA256="$("$BUILD_TOOLS/apksigner" verify --print-certs "$WORK/signed.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | head -n1)"
 if [[ -z "$EXPECTED_CERT_SHA256" || "$SIGNED_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
     echo "RezossAI signing certificate mismatch" >&2
     echo "Expected: $EXPECTED_CERT_SHA256" >&2

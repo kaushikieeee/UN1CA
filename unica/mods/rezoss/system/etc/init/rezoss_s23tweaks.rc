@@ -1,0 +1,10 @@
+service rezoss_s23tweaks /system/bin/sh /system/etc/s23-ultra-tweaks/rom-service.sh
+    class late_start
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:su:s0
+
+on property:sys.boot_completed=1
+    start rezoss_s23tweaks

@@ -105,9 +105,19 @@ export OUT_DIR="$SRC_DIR/out"
 export ODIN_DIR="$OUT_DIR/odin"
 export FW_DIR="$OUT_DIR/fw"
 export TOOLS_DIR="$OUT_DIR/tools"
+if command -v java >/dev/null 2>&1; then
+    JAVA_BIN="$(readlink -f "$(command -v java)")"
+    JAVA_ROOT="${JAVA_HOME:-${JAVA_BIN%/bin/java}}"
+    if [[ -x "$JAVA_ROOT/bin/javac" ]]; then
+        export JAVA_HOME="$JAVA_ROOT"
+        [[ ":$PATH:" == *":$JAVA_ROOT/bin:"* ]] || export PATH="$JAVA_ROOT/bin:$PATH"
+    fi
+fi
 if [[ ":$PATH:" != *":$TOOLS_DIR/bin:"* ]]; then
     export PATH="$TOOLS_DIR/bin:$PATH"
 fi
+# Preserve the build tool PATH in child Bash processes.
+unset BASH_ENV
 
 TARGETS=()
 while IFS= read -r t; do

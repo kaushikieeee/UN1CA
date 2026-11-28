@@ -113,7 +113,12 @@ def prepare(base, work, stage, backup):
     for line in metadata["modules.load"].splitlines():
         if Path(line.strip()).name in names:
             if not inserted:
-                load.extend([Path(provider).name, Path(qca).name, Path(wonder).name])
+                # bwfix must be loaded after the QCA driver has registered its MHI controller,
+                # but before Wondertap can ask S24 firmware for a Gen3 PCIe link on the S23 Gen2 root.
+                # mhifix remains staged but intentionally is not auto-loaded: it frees live MHI/DMA
+                # allocations and is only safe with the radio powered down after its BTF/layout is checked.
+                load.extend([Path(provider).name, Path(qca).name,
+                              "bwfix.ko", Path(wonder).name])
                 inserted = True
         else:
             load.append(line)

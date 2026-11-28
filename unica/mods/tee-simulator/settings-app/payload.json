@@ -49,7 +49,6 @@
     "unica/mods/tee-simulator/settings-app/preload.py": "20c274d6bae51930b14b5781cb830b42c8b93996264f29e98d5fb92f88477f06",
     "unica/mods/tee-simulator/settings-app/route_settings.py": "2b9f17b40568ae1e9abe93e86ce2e63307c6e0e71803f5cf1700e7063476882a",
     "unica/mods/tee-simulator/settings-app/tests/RomStoreTest.java": "f13afa5d838c95801450e5f0b37c467ec6d91ca49c7cac452f0f4fe69ff90fce",
-    "unica/mods/tee-simulator/settings-app/tests/__pycache__/test_preload.cpython-312.pyc": "6c1769aa8ec0627269efa55326bc2f37e60d70954e8de9539970c95dd0d1ec3c",
     "unica/mods/tee-simulator/settings-app/tests/run.py": "1566ad1c4f909153f811c66a9ed839277b8ad14ef6047719b3dc3067e92a2c24",
     "unica/mods/tee-simulator/settings-app/tests/test_preload.py": "2cd4a11aa1b22e72a4bf2c8e469fd56b3667bc36a7596add164ebfee0f9b0bde",
     "unica/mods/tee-simulator/settings-app/tests/webui.mjs": "e14eb5899caf3e58c79da03330d2c0622c0a4fde69a542d5db2e662f6a326dbc",
@@ -88,6 +87,6 @@
     "unica/mods/tee-simulator/settings-app/upstream/webroot/js/ui/system-view.js": "ea9298b9d546a0dfc099dd7393eef5120bcf5c09c1a5bdb758dbdf7ed765b07f",
     "unica/mods/tee-simulator/settings-app/upstream.json": "dfcb0a30c6d3616aeafc318365ff70c958ed1ee4ba554eae1f972071a06f060c"
   },
-  "apk_sha256": "ffe9d3e648b73c2f71208057d7c5fdd95f81ef8f09b76d7ed771270aa300df6a",
+  "apk_sha256": "32913cb8dc7a3d91aa7321e24604e9e5de694cae6de6e9acb11811beee72ca27",
   "certificate": "aosp"
 }

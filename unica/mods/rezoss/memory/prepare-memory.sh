@@ -31,7 +31,7 @@ MEMORY_AI_JAVA_ROOTS=("$MEMORY_AI_SOURCE/ai/java" "$MEMORY_AI_TMP/stubs")
     MEMORY_AI_JAVA_ROOTS+=("$MEMORY_AI_SOURCE/indexing/java")
     touch "$MEMORY_AI_TMP/rebuilt.apk.indexing"
 mapfile -t MEMORY_AI_JAVA < <(find "${MEMORY_AI_JAVA_ROOTS[@]}" -name '*.java' -type f | sort)
-javac --release 8 -encoding UTF-8 -classpath "$MEMORY_AI_ANDROID_JAR" -d "$MEMORY_AI_TMP/classes" "${MEMORY_AI_JAVA[@]}"
+javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -classpath "$MEMORY_AI_ANDROID_JAR" -d "$MEMORY_AI_TMP/classes" "${MEMORY_AI_JAVA[@]}"
 # Compile-only app signatures are excluded. Only io/ helpers enter this DEX.
 jar cf "$MEMORY_AI_TMP/helpers.jar" -C "$MEMORY_AI_TMP/classes" io
 "${D8:-$MEMORY_AI_TOOLS/d8}" --min-api 35 --lib "$MEMORY_AI_ANDROID_JAR" --output "$MEMORY_AI_TMP/dex" "$MEMORY_AI_TMP/helpers.jar"
